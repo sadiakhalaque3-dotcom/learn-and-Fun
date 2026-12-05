@@ -3,27 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learn About Computers and Programming!</title>
+    <title>Fun Learning: Computers and Programming!</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f8ff;
+            font-family: 'Arial', sans-serif;
+            background-color: #e0f7fa; /* Light blue background */
             color: #333;
             text-align: center;
             margin: 0;
             padding: 20px;
         }
         h1 {
-            color: #5cb85c;
+            color: #00796b; /* Dark teal */
         }
-        .button {
-            padding: 10px 20px;
-            margin: 10px;
-            background-color: #5cb85c;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+        h2 {
+            color: #d81b60; /* Pink */
         }
         #game, #quiz {
             display: flex;
@@ -32,33 +26,57 @@
             margin: 20px 0;
         }
         .part, .quiz-button {
-            padding: 20px;
-            width: 100px;
-            border: 2px solid #5cb85c;
+            padding: 15px;
+            width: 120px;
+            border: 2px solid #00796b; /* Dark teal */
             border-radius: 10px;
             cursor: pointer;
-            background-color: #fff;
+            background-color: #ffffff; /* White */
             transition: 0.3s;
             margin: 10px;
             text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
         .part:hover, .quiz-button:hover {
-            background-color: #e0ffe0;
+            background-color: #b2dfdb; /* Lighter teal */
         }
         canvas {
-            border: 2px solid #5cb85c;
+            border: 2px solid #00796b; /* Dark teal */
             margin-top: 20px;
         }
+        .button {
+            padding: 10px 20px;
+            margin: 10px;
+            background-color: #d81b60; /* Pink */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .button:hover {
+            background-color: #f48fb1; /* Lighter pink */
+        }
         .fun-facts {
-            background-color: #ffe0e0;
+            background-color: #ffe0b2; /* Light orange */
             padding: 20px;
             border-radius: 10px;
             margin-top: 20px;
+        }
+        #typingArea {
+            margin-top: 20px;
+        }
+        .typing-text {
+            background-color: #ffffff; /* White */
+            padding: 10px;
+            border: 1px solid #00796b; /* Dark teal */
+            border-radius: 5px;
+            display: inline-block;
         }
     </style>
 </head>
 <body>
-    <h1>Learn About Computers and Programming!</h1>
+    <h1>Fun Learning: Computers and Programming!</h1>
 
     <!-- Lesson 1: Basics of Computers -->
     <h2>Lesson 1: Match the Computer Parts!</h2>
@@ -71,10 +89,10 @@
 
     <h2>Drag and Drop to Match Names!</h2>
     <div>
-        <div style="display:inline-block; margin: 10px;">Monitor</div>
-        <div style="display:inline-block; margin: 10px;">Keyboard</div>
-        <div style="display:inline-block; margin: 10px;">Mouse</div>
-        <div style="display:inline-block; margin: 10px;">CPU</div>
+        <span class="part" draggable="true" ondragstart="drag(event)">Monitor</span>
+        <span class="part" draggable="true" ondragstart="drag(event)">Keyboard</span>
+        <span class="part" draggable="true" ondragstart="drag(event)">Mouse</span>
+        <span class="part" draggable="true" ondragstart="drag(event)">CPU</span>
     </div>
 
     <h2>Draw Your Own Computer!</h2>
@@ -84,8 +102,8 @@
 
     <!-- Typing Game -->
     <h2>Typing Game!</h2>
-    <p id="typingPrompt"></p>
-    <input type="text" id="typingInput" placeholder="Start typing..." oninput="checkTyping()">
+    <p class="typing-text" id="typingPrompt"></p>
+    <input type="text" id="typingInput" placeholder="Type here..." oninput="checkTyping()">
     <div id="typingResult"></div>
 
     <!-- Lesson 2: Introduction to Programming Basics -->
@@ -115,8 +133,9 @@
         <h2>Fun Facts!</h2>
         <ul>
             <li>Did you know? The first computer was invented in the 1940s!</li>
-            <li>The first program ever written was for a computer that didn't exist yet!</li>
+            <li>The first program was written by Ada Lovelace!</li>
             <li>Programming languages can be over 50 years old!</li>
+            <li>Over 1 million websites are built using HTML!</li>
         </ul>
     </div>
 
@@ -140,7 +159,7 @@
             if (isDrawing) {
                 context.lineWidth = 5;
                 context.lineCap = 'round';
-                context.strokeStyle = '#5cb85c';
+                context.strokeStyle = '#00796b'; // Dark teal
 
                 context.lineTo(event.clientX - canvas.offsetLeft, event.clientY - canvas.offsetTop);
                 context.stroke();
@@ -172,7 +191,7 @@
         }
 
         function checkProgrammingAnswer(correctAnswer) {
-            const userAnswer = confirm("Did you choose " + correctAnswer + "?");
+            const userAnswer = confirm("Did you choose the correct answer: " + correctAnswer + "?");
             if (userAnswer) {
                 alert("Correct!");
             } else {
