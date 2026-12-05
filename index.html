@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A fun, interactive beginner's guide to computer parts.">
+  <title>Learn About Computers!</title>
+  <style>
+    :root {
+      --green: #43a66b;
+      --green-dark: #287a4a;
+      --green-light: #e9f8ee;
+      --ink: #26332b;
+      --muted: #647268;
+      --paper: #ffffff;
+      --background: #f3faf5;
+      --border: #d8eadf;
+      --red: #c94b4b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--background);
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 42px 20px 34px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, #43a66b, #287a4a);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    header p { margin: 0; font-size: 1.05rem; }
+
+    main {
+      width: min(1000px, calc(100% - 32px));
+      margin: 28px auto 50px;
+    }
+
+    section {
+      margin: 22px 0;
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgba(30, 90, 50, 0.06);
+    }
+
+    h2 { margin-top: 0; color: var(--green-dark); }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .part {
+      min-height: 125px;
+      padding: 18px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .2s, background .2s, border-color .2s;
+    }
+
+    .part:hover, .part:focus-visible {
+      background: var(--green-light);
+      border-color: var(--green);
+      transform: translateY(-3px);
+    }
+
+    .part .icon { display: block; font-size: 2.5rem; margin-bottom: 6px; }
+
+    #partInfo, #feedback {
+      min-height: 28px;
+      margin: 16px 0 0;
+      color: var(--green-dark);
+      font-weight: bold;
+    }
+
+    .match-area {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .match-column {
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8fcf9;
+      border: 1px solid var(--border);
+    }
+
+    .match-column h3 { margin-top: 0; }
+
+    .draggable, .drop-zone {
+      margin: 10px 0;
+      padding: 12px;
+      border: 2px dashed #a9cdb5;
+      border-radius: 9px;
+      text-align: center;
+      background: white;
+    }
+
+    .draggable { cursor: grab; }
+    .draggable:active { cursor: grabbing; }
+    .drop-zone { min-height: 48px; }
+    .drop-zone.over { background: var(--green-light); border-color: var(--green); }
+    .drop-zone.correct { border-style: solid; border-color: var(--green); background: var(--green-light); }
+    .drop-zone.wrong { border-color: var(--red); background: #fff0f0; }
+
+    .quiz-question {
+      margin: 18px 0;
+      padding: 15px;
+      background: #f8fcf9;
+      border-radius: 10px;
+    }
+
+    .quiz-question p { margin-top: 0; font-weight: bold; }
+
+    .answer {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 11px 14px;
+      text-align: left;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .answer:hover { border-color: var(--green); background: var(--green-light); }
+    .answer.selected { border-color: var(--green); background: var(--green-light); }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct-answer { border-color: var(--green); background: var(--green-light); }
+    .answer.wrong-answer { border-color: var(--red); background: #fff0f0; }
+
+    .primary-button {
+      padding: 11px 19px;
+      margin: 8px 6px 0 0;
+      color: white;
+      background: var(--green);
+      border: 0;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .primary-button:hover { background: var(--green-dark); }
+
+    #score { font-weight: bold; color: var(--green-dark); }
+
+    .canvas-wrap { overflow-x: auto; }
+    canvas {
+      display: block;
+      max-width: 100%;
+      border: 2px solid var(--green);
+      border-radius: 10px;
+      background: white;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    footer {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 18px; }
+      header { padding: 34px 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Learn About Computers!</h1>
+    <p>Explore computer parts, play a matching game, take a quiz, and draw.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Meet the Computer Parts</h2>
+      <p>Click each card to learn what that computer part does.</p>
+      <div class="parts-grid">
+        <button class="part" type="button" data-info="The monitor is the screen. It shows pictures, words, and videos.">
+          <span class="icon" aria-hidden="true">🖥️</span>Monitor
+        </button>
+        <button class="part" type="button" data-info="The keyboard has keys. We use it to type letters, numbers, and symbols.">
+          <span class="icon" aria-hidden="true">⌨️</span>Keyboard
+        </button>
+        <button class="part" type="button" data-info="The mouse helps us point, click, and select things on the screen.">
+          <span class="icon" aria-hidden="true">🖱️</span>Mouse
+        </button>
+        <button class="part" type="button" data-info="The CPU (Central Processing Unit) processes instructions. It is often called the brain of the computer.">
+          <span class="icon" aria-hidden="true">🧠</span>CPU
+        </button>
+      </div>
+      <p id="partInfo" aria-live="polite">Choose a computer part to learn more.</p>
+    </section>
+
+    <section>
+      <h2>2. Match the Names</h2>
+      <p>Drag each name into the box beside the correct picture. On a touch device, tap a name and then tap a box.</p>
+      <div class="match-area">
+        <div class="match-column">
+          <h3>Names</h3>
+          <div class="draggable" draggable="true" role="button" tabindex="0" data-name="Monitor">Monitor</div>
+          <div class="draggable" draggable="true" role="button" tabindex="0" data-name="Keyboard">Keyboard</div>
+          <div class="draggable" draggable="true" role="button" tabindex="0" data-name="Mouse">Mouse</div>
+          <div class="draggable" draggable="true" role="button" tabindex="0" data-name="CPU">CPU</div>
+        </div>
+        <div class="match-column">
+          <h3>Pictures</h3>
+          <div class="drop-zone" data-answer="Mouse">🖱️ Drop the name here</div>
+          <div class="drop-zone" data-answer="CPU">🧠 Drop the name here</div>
+          <div class="drop-zone" data-answer="Monitor">🖥️ Drop the name here</div>
+          <div class="drop-zone" data-answer="Keyboard">⌨️ Drop the name here</div>
+        </div>
+      </div>
+      <p id="matchFeedback" aria-live="polite">You have matched 0 out of 4 parts.</p>
+      <button class="primary-button" id="resetMatch" type="button">Reset game</button>
+    </section>
+
+    <section>
+      <h2>3. Quiz Time!</h2>
+      <p>Choose one answer for each question, then check your score.</p>
+      <form id="quizForm">
+        <div class="quiz-question" data-correct="b">
+          <p>1. What part of a computer is often called its brain?</p>
+          <button class="answer" type="button" data-value="a">a) Monitor</button>
+          <button class="answer" type="button" data-value="b">b) CPU</button>
+          <button class="answer" type="button" data-value="c">c) Mouse</button>
+        </div>
+        <div class="quiz-question" data-correct="a">
+          <p>2. What do you use to type on a computer?</p>
+          <button class="answer" type="button" data-value="a">a) Keyboard</button>
+          <button class="answer" type="button" data-value="b">b) Monitor</button>
+          <button class="answer" type="button" data-value="c">c) Speaker</button>
+        </div>
+        <div class="quiz-question" data-correct="c">
+          <p>3. What part do you look at to see the computer's display?</p>
+          <button class="answer" type="button" data-value="a">a) Keyboard</button>
+          <button class="answer" type="button" data-value="b">b) Hard Drive</button>
+          <button class="answer" type="button" data-value="c">c) Monitor</button>
+        </div>
+        <button class="primary-button" type="submit">Check my answers</button>
+        <button class="primary-button" type="button" id="resetQuiz">Try again</button>
+      </form>
+      <p id="score" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>4. Draw Your Own Computer!</h2>
+      <p>Use your mouse, finger, or stylus to draw a computer below.</p>
+      <div class="canvas-wrap">
+        <canvas id="drawCanvas" width="800" height="450" aria-label="Drawing area"></canvas>
+      </div>
+      <button class="primary-button" id="clearCanvas" type="button">Clear drawing</button>
+    </section>
+  </main>
+
+  <footer>Keep exploring and have fun learning!</footer>
+
+  <script>
+    // Computer-part information cards
+    document.querySelectorAll('.part').forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById('partInfo').textContent = card.dataset.info;
+      });
+    });
+
+    // Drag-and-drop matching game, with tap support for touchscreens
+    let draggedName = '';
+    let selectedName = '';
+
+    const nameCards = document.querySelectorAll('.draggable');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    const matchFeedback = document.getElementById('matchFeedback');
+
+    nameCards.forEach(card => {
+      card.addEventListener('dragstart', event => {
+        draggedName = card.dataset.name;
+        event.dataTransfer.setData('text/plain', draggedName);
+      });
+
+      card.addEventListener('click', () => {
+        nameCards.forEach(item => item.style.outline = '');
+        selectedName = card.dataset.name;
+        card.style.outline = '3px solid #43a66b';
+        matchFeedback.textContent = selectedName + ' selected. Now choose its picture.';
+      });
+
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    function tryMatch(zone, name) {
+      if (!name || zone.classList.contains('correct')) return;
+
+      if (name === zone.dataset.answer) {
+        zone.textContent = zone.textContent.split(' ')[0] + ' ' + name + ' ✓';
+        zone.classList.remove('wrong');
+        zone.classList.add('correct');
+        zone.dataset.completed = 'true';
+        const source = [...nameCards].find(card => card.dataset.name === name);
+        if (source) source.style.visibility = 'hidden';
+        const count = document.querySelectorAll('.drop-zone.correct').length;
+        matchFeedback.textContent = count === 4
+          ? 'Excellent! You matched all 4 computer parts!'
+          : 'Correct! You have matched ' + count + ' out of 4 parts.';
+        selectedName = '';
+        nameCards.forEach(item => item.style.outline = '');
+      } else {
+        zone.classList.add('wrong');
+        matchFeedback.textContent = 'Not quite. Try another name!';
+        setTimeout(() => zone.classList.remove('wrong'), 700);
+      }
+    }
+
+    dropZones.forEach(zone => {
+      zone.addEventListener('dragover', event => {
+        event.preventDefault();
+        zone.classList.add('over');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', event => {
+        event.preventDefault();
+        zone.classList.remove('over');
+        tryMatch(zone, event.dataTransfer.getData('text/plain') || draggedName);
+      });
+      zone.addEventListener('click', () => {
+        if (selectedName) tryMatch(zone, selectedName);
+      });
+    });
+
+    document.getElementById('resetMatch').addEventListener('click', () => {
+      const original = {
+        Mouse: '🖱️ Drop the name here',
+        CPU: '🧠 Drop the name here',
+        Monitor: '🖥️ Drop the name here',
+        Keyboard: '⌨️ Drop the name here'
+      };
+      dropZones.forEach(zone => {
+        zone.textContent = original[zone.dataset.answer];
+        zone.classList.remove('correct', 'wrong', 'over');
+        delete zone.dataset.completed;
+      });
+      nameCards.forEach(card => {
+        card.style.visibility = 'visible';
+        card.style.outline = '';
+      });
+      selectedName = '';
+      matchFeedback.textContent = 'You have matched 0 out of 4 parts.';
+    });
+
+    // Multiple-choice quiz
+    document.querySelectorAll('.quiz-question').forEach(question => {
+      question.querySelectorAll('.answer').forEach(button => {
+        button.addEventListener('click', () => {
+          question.querySelectorAll('.answer').forEach(item => item.classList.remove('selected'));
+          button.classList.add('selected');
+          question.dataset.selected = button.dataset.value;
+        });
+      });
+    });
+
+    document.getElementById('quizForm').addEventListener('submit', event => {
+      event.preventDefault();
+      let score = 0;
+      const questions = document.querySelectorAll('.quiz-question');
+
+      questions.forEach(question => {
+        const correct = question.dataset.correct;
+        const selected = question.dataset.selected;
+        question.querySelectorAll('.answer').forEach(button => {
+          button.disabled = true;
+          if (button.dataset.value === correct) button.classList.add('correct-answer');
+          if (button.dataset.value === selected && selected !== correct) button.classList.add('wrong-answer');
+        });
+        if (selected === correct) score++;
+      });
+
+      document.getElementById('score').textContent =
+        'Your score: ' + score + ' out of ' + questions.length + '. ' +
+        (score === questions.length ? 'Amazing work!' : 'Good try! Read the answers and try again.');
+    });
+
+    document.getElementById('resetQuiz').addEventListener('click', () => {
+      document.querySelectorAll('.quiz-question').forEach(question => {
+        delete question.dataset.selected;
+        question.querySelectorAll('.answer').forEach(button => {
+          button.disabled = false;
+          button.classList.remove('selected', 'correct-answer', 'wrong-answer');
+        });
+      });
+      document.getElementById('score').textContent = '';
+    });
+
+    // Drawing canvas: works with mouse, touch, and stylus
+    const canvas = document.getElementById('drawCanvas');
+    const context = canvas.getContext('2d');
+    let drawing = false;
+
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      const point = canvasPoint(event);
+      context.beginPath();
+      context.moveTo(point.x, point.y);
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      if (!drawing) return;
+      const point = canvasPoint(event);
+      context.lineWidth = 5;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.strokeStyle = '#287a4a';
+      context.lineTo(point.x, point.y);
+      context.stroke();
+    });
+
+    function stopDrawing() {
+      drawing = false;
+      context.beginPath();
+    }
+
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
+    canvas.addEventListener('pointerleave', stopDrawing);
+
+    document.getElementById('clearCanvas').addEventListener('click', () => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
